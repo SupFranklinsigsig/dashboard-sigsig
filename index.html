@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Camaronero</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{font-family:Arial;background:#f3f6fa;margin:0;color:#243247}
+header{background:#23354c;color:white;padding:22px}
+main{padding:25px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #ddd}
+h2{font-size:17px;color:#65758a}
+.number{font-size:30px;font-weight:bold}
+section{background:white;padding:20px;margin-top:20px;border-radius:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>Dashboard Camaronero</h1>
+<p>Control de producción y crecimiento de piscinas</p>
+</header>
+<main>
+<div class="cards">
+<div class="card"><h2>Total de piscinas</h2><div class="number">17</div></div>
+<div class="card"><h2>Peso promedio</h2><div class="number">20.5 g</div></div>
+<div class="card"><h2>Crecimiento semanal</h2><div class="number">3.54 g</div></div>
+<div class="card"><h2>Días de cultivo</h2><div class="number">47</div></div>
+</div>
+<section>
+<h2>Crecimiento semanal</h2>
+<canvas id="grafico"></canvas>
+</section>
+</main>
+<script>
+new Chart(document.getElementById('grafico'),{
+type:'bar',
+data:{
+labels:['S42','S43','S44','S45','S46','S47','S48','S49','S50','S51','S52'],
+datasets:[{
+label:'Crecimiento (g/semana)',
+data:[4.7,2.8,3.7,4.0,3.0,2.4,1.9,4.0,3.4,4.5,3.9],
+backgroundColor:'#344b63'
+}]
+},
+options:{responsive:true}
+});
+</script>
+</body>
+</html>
