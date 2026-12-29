@@ -1,52 +1,152 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Camaronero</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-body{font-family:Arial;background:#f3f6fa;margin:0;color:#243247}
-header{background:#23354c;color:white;padding:22px}
-main{padding:25px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px #ddd}
-h2{font-size:17px;color:#65758a}
-.number{font-size:30px;font-weight:bold}
-section{background:white;padding:20px;margin-top:20px;border-radius:12px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Camaronero | CAMELMAR</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root{--navy:#26384e;--navy2:#344b63;--orange:#e6a15e;--teal:#56ad9e;--blue:#6a9ed8;--bg:#f3f6fa;--muted:#8491a1;--line:#e8edf2}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:#29384b}
+    .layout{display:flex;min-height:100vh}.sidebar{width:220px;background:#fff;border-right:1px solid var(--line);padding:22px 14px;flex-shrink:0}
+    .brand{display:flex;align-items:center;gap:10px;padding:8px 10px 28px;font-weight:800;font-size:18px;color:var(--navy)}
+    .logo{width:34px;height:34px;border-radius:11px;background:var(--navy);color:white;display:grid;place-items:center;font-weight:800}
+    .nav{display:grid;gap:7px}.nav button{border:0;background:transparent;text-align:left;padding:13px 14px;border-radius:12px;color:#718093;font-weight:600;cursor:pointer}
+    .nav button.active,.nav button:hover{background:#fff2e5;color:#bf7837}.nav small{display:block;color:#a2acb8;font-size:10px;letter-spacing:1.3px;margin:22px 12px 5px}
+    main{padding:28px;width:calc(100% - 220px);max-width:1600px;margin:auto}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}.eyebrow{font-size:11px;color:#a1aab5;letter-spacing:1.4px;font-weight:800}.top h1{margin:5px 0;font-size:27px}.sub{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn{border:1px solid #f0d8c0;background:#fff7ef;color:#bd793e;padding:11px 15px;border-radius:11px;font-weight:700;cursor:pointer}.btn.primary{background:var(--orange);color:white;border-color:var(--orange)}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 3px 12px #26384e08;margin-bottom:18px}
+    .filters{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:14px;align-items:end}.field label{display:block;font-size:10px;letter-spacing:1px;color:#9aa5b1;font-weight:800;margin:0 0 8px}.field select,.field input{width:100%;border:1px solid var(--line);background:#fbfcfd;border-radius:10px;padding:11px;color:#46566a;min-width:0}
+    .cards{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:13px;margin-bottom:18px}.metric{background:white;border:1px solid var(--line);border-radius:14px;padding:17px 18px;position:relative;overflow:hidden}.metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--orange))}.metric .label{font-size:10px;color:#9aa5b1;letter-spacing:1px;font-weight:800}.metric .value{font-size:27px;font-weight:800;margin:8px 0 4px;color:var(--navy)}.metric .note{font-size:11px;color:#9aa5b1}
+    .grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}.panel h2{font-size:15px;margin:0 0 18px;color:#344459}.chartbox{height:290px;position:relative}
+    .summary{line-height:1.8;color:#58677a;font-size:13px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th{text-align:left;color:#9aa5b1;font-size:10px;letter-spacing:.8px;background:#fafbfd}td,th{padding:12px;border-bottom:1px solid var(--line)}td{color:#526174}.empty{text-align:center;color:#9aa5b1;padding:28px}
+    .notice{background:#fff8ec;border:1px solid #f4dfc5;color:#946331;border-radius:12px;padding:12px 15px;font-size:12px;margin-bottom:18px}
+    .hidden{display:none!important}#file{display:none}.footer{color:#a4adb8;font-size:11px;text-align:center;padding:16px}
+    @media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+    @media(max-width:700px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px}.nav small{display:none}main{width:100%;padding:16px}.top{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
+  </style>
 </head>
 <body>
-<header>
-<h1>Dashboard Camaronero</h1>
-<p>Control de producción y crecimiento de piscinas</p>
-</header>
-<main>
-<div class="cards">
-<div class="card"><h2>Total de piscinas</h2><div class="number">17</div></div>
-<div class="card"><h2>Peso promedio</h2><div class="number">20.5 g</div></div>
-<div class="card"><h2>Crecimiento semanal</h2><div class="number">3.54 g</div></div>
-<div class="card"><h2>Días de cultivo</h2><div class="number">47</div></div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">C</div> CAMELMAR</div>
+    <div class="nav">
+      <small>GESTIÓN DE FINCA</small>
+      <button class="active" data-page="Resumen">▦　Resumen</button>
+      <button data-page="Producción">▥　Producción</button>
+      <button data-page="Alimentación">♧　Alimentación</button>
+      <button data-page="Piscinas">◉　Piscinas</button>
+      <button data-page="Tolvas">▤　Tolvas</button>
+      <button data-page="Actividades">☑　Actividades</button>
+    </div>
+  </aside>
+  <main>
+    <div class="top">
+      <div><div class="eyebrow">CONTROL CAMARONERO</div><h1 id="pageTitle">Resumen de producción</h1><div class="sub">CAMELMAR · Panel de control de 25 piscinas</div></div>
+      <div class="actions">
+        <label class="btn primary" for="file">＋ Importar Excel</label>
+        <input id="file" type="file" accept=".xlsx,.xls,.xlsm">
+        <button class="btn" id="exportBtn">Exportar CSV</button>
+      </div>
+    </div>
+    <div class="notice" id="notice">Plantilla inicial: todavía no se han cargado datos reales. Usa «Importar Excel» para seleccionar tu archivo de control. Las cifras no se inventan.</div>
+    <section class="panel">
+      <div class="filters">
+        <div class="field"><label>FECHA DESDE</label><input type="date" id="fromDate"></div>
+        <div class="field"><label>FECHA HASTA</label><input type="date" id="toDate"></div>
+        <div class="field"><label>PISCINA</label><select id="poolFilter"><option value="">Todas las piscinas</option></select></div>
+        <div class="field"><label>HOJA DE EXCEL</label><select id="sheetFilter" disabled><option>Importa un archivo</option></select></div>
+        <div class="field"><label>&nbsp;</label><button class="btn" id="clearBtn">Limpiar filtros</button></div>
+      </div>
+    </section>
+    <section class="cards">
+      <div class="metric" style="--accent:#e6a15e"><div class="label">PISCINAS REGISTRADAS</div><div class="value" id="mPools">25</div><div class="note">Capacidad de control</div></div>
+      <div class="metric" style="--accent:#56ad9e"><div class="label">PESO PROMEDIO</div><div class="value" id="mWeight">—</div><div class="note">Gramos por camarón</div></div>
+      <div class="metric" style="--accent:#6a9ed8"><div class="label">CRECIMIENTO</div><div class="value" id="mGrowth">—</div><div class="note">Gramos por semana</div></div>
+      <div class="metric" style="--accent:#df8f83"><div class="label">CONSUMO REGISTRADO</div><div class="value" id="mFeed">—</div><div class="note">Según Excel importado</div></div>
+      <div class="metric" style="--accent:#d7b45c"><div class="label">REGISTROS</div><div class="value" id="mRows">0</div><div class="note">Filas de datos detectadas</div></div>
+    </section>
+    <div class="grid2">
+      <section class="panel"><h2>Peso promedio por piscina</h2><div class="chartbox"><canvas id="weightChart"></canvas></div></section>
+      <section class="panel"><h2>Crecimiento por piscina</h2><div class="chartbox"><canvas id="growthChart"></canvas></div></section>
+    </div>
+    <section class="panel">
+      <h2>Datos de piscinas</h2>
+      <div class="table-wrap"><table><thead><tr><th>PISCINA</th><th>FECHA</th><th>PESO (g)</th><th>CRECIMIENTO (g/sem)</th><th>CONSUMO</th></tr></thead><tbody id="dataBody"><tr><td colspan="5" class="empty">Importa tu Excel para mostrar los datos reales de las piscinas.</td></tr></tbody></table></div>
+    </section>
+    <div class="footer">Dashboard CAMELMAR · Plantilla preparada para 25 piscinas · Verifica los encabezados al importar tu Excel.</div>
+  </main>
 </div>
-<section>
-<h2>Crecimiento semanal</h2>
-<canvas id="grafico"></canvas>
-</section>
-</main>
 <script>
-new Chart(document.getElementById('grafico'),{
-type:'bar',
-data:{
-labels:['S42','S43','S44','S45','S46','S47','S48','S49','S50','S51','S52'],
-datasets:[{
-label:'Crecimiento (g/semana)',
-data:[4.7,2.8,3.7,4.0,3.0,2.4,1.9,4.0,3.4,4.5,3.9],
-backgroundColor:'#344b63'
-}]
-},
-options:{responsive:true}
+let workbook=null, records=[], weightChart=null, growthChart=null;
+const $=id=>document.getElementById(id);
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const num=v=>{if(typeof v==='number')return v; if(v===null||v===undefined||v==='')return null; let n=Number(String(v).replace(',','.').replace(/[^\d.-]/g,''));return Number.isFinite(n)?n:null};
+function findCol(headers,words){return headers.find(h=>words.some(w=>norm(h).includes(w)))}
+function dateText(v){if(v instanceof Date)return v.toISOString().slice(0,10); if(typeof v==='number'&&workbook?.SSF)return XLSX.SSF.format('yyyy-mm-dd',v); let s=String(v??'');let d=new Date(s);return !isNaN(d)?d.toISOString().slice(0,10):s}
+function parseSheet(name){
+  const ws=workbook.Sheets[name], rows=XLSX.utils.sheet_to_json(ws,{defval:null,raw:true});
+  if(!rows.length)return [];
+  const headers=Object.keys(rows[0]), poolCol=findCol(headers,['piscina','pool','estanque']);
+  const dateCol=findCol(headers,['fecha','muestreo','date']);
+  const weightCol=findCol(headers,['peso','gramo','weight']);
+  const growthCol=findCol(headers,['crecimiento','growth','incremento']);
+  const feedCol=findCol(headers,['consumo','alimento','balanceado','racion','kg']);
+  if(!poolCol)return {error:'No encontré una columna cuyo encabezado contenga «piscina». Revisa el nombre de la columna en tu Excel.'};
+  return rows.map(r=>({pool:String(r[poolCol]??'').trim(),date:dateCol?dateText(r[dateCol]):'',weight:weightCol?num(r[weightCol]):null,growth:growthCol?num(r[growthCol]):null,feed:feedCol?num(r[feedCol]):null})).filter(r=>r.pool);
+}
+function filtered(){
+ const p=$('poolFilter').value, from=$('fromDate').value, to=$('toDate').value;
+ return records.filter(r=>(!p||r.pool===p)&&(!from||!r.date||r.date>=from)&&(!to||!r.date||r.date<=to));
+}
+function avg(a){let v=a.filter(x=>x!==null&&Number.isFinite(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
+function fmt(v,d=2){return v===null?'—':v.toLocaleString('es-EC',{maximumFractionDigits:d})}
+function draw(){
+ const data=filtered(), pools=[...new Set(data.map(r=>r.pool))];
+ const w=avg(data.map(r=>r.weight)),g=avg(data.map(r=>r.growth)),f=data.reduce((s,r)=>s+(r.feed||0),0);
+ $('mPools').textContent=records.length?[...new Set(records.map(r=>r.pool))].length:25;
+ $('mWeight').textContent=w===null?'—':fmt(w)+' g'; $('mGrowth').textContent=g===null?'—':fmt(g)+' g'; $('mFeed').textContent=data.some(r=>r.feed!==null)?fmt(f):'—'; $('mRows').textContent=data.length;
+ const labels=pools, weights=pools.map(p=>avg(data.filter(r=>r.pool===p).map(r=>r.weight))), growth=pools.map(p=>avg(data.filter(r=>r.pool===p).map(r=>r.growth)));
+ if(weightChart)weightChart.destroy();if(growthChart)growthChart.destroy();
+ const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#edf1f5'}},x:{grid:{display:false}}}};
+ weightChart=new Chart($('weightChart'),{type:'bar',data:{labels,datasets:[{data:weights,backgroundColor:'#344b63',borderRadius:5}]},options:common});
+ growthChart=new Chart($('growthChart'),{type:'bar',data:{labels,datasets:[{data:growth,backgroundColor:'#56ad9e',borderRadius:5}]},options:common});
+ $('dataBody').innerHTML=data.length?data.slice(0,300).map(r=>`<tr><td>${escapeHtml(r.pool)}</td><td>${escapeHtml(r.date||'—')}</td><td>${fmt(r.weight)}</td><td>${fmt(r.growth)}</td><td>${fmt(r.feed)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No hay registros para los filtros seleccionados.</td></tr>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('file').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const buf=await file.arrayBuffer();workbook=XLSX.read(buf,{type:'array',cellDates:true});
+  $('sheetFilter').innerHTML=workbook.SheetNames.map(n=>`<option>${escapeHtml(n)}</option>`).join('');$('sheetFilter').disabled=false;
+  loadSelectedSheet();$('notice').textContent=`Archivo cargado: ${file.name}. Hoja seleccionada: ${$('sheetFilter').value}. Comprueba que los encabezados se hayan reconocido correctamente.`;
+ }catch(err){$('notice').textContent='No se pudo leer el archivo. Comprueba que sea un Excel válido (.xlsx o .xlsm).';}
 });
+function loadSelectedSheet(){
+ const parsed=parseSheet($('sheetFilter').value);
+ if(!Array.isArray(parsed)){records=[];$('notice').textContent=parsed.error;draw();return}
+ records=parsed;
+ const pools=[...new Set(records.map(r=>r.pool))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+ $('poolFilter').innerHTML='<option value="">Todas las piscinas</option>'+pools.map(p=>`<option>${escapeHtml(p)}</option>`).join('');
+ $('notice').textContent=`Se importaron ${records.length} filas de ${pools.length} piscinas desde «${$('sheetFilter').value}». Si peso, crecimiento o consumo aparecen vacíos, habrá que ajustar los nombres de columnas a tu archivo.`;
+ draw();
+}
+$('sheetFilter').addEventListener('change',loadSelectedSheet);
+['poolFilter','fromDate','toDate'].forEach(id=>$(id).addEventListener('change',draw));
+$('clearBtn').addEventListener('click',()=>{$('poolFilter').value='';$('fromDate').value='';$('toDate').value='';draw()});
+$('exportBtn').addEventListener('click',()=>{
+ const rows=filtered();if(!rows.length){alert('No hay datos para exportar. Importa un Excel primero.');return}
+ const csv=['Piscina,Fecha,Peso_g,Crecimiento_g_semana,Consumo',...rows.map(r=>[r.pool,r.date,r.weight??'',r.growth??'',r.feed??''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='reporte_cam elmar.csv'.replace(' ','');a.click();URL.revokeObjectURL(a.href);
+});
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+ $('pageTitle').textContent=b.dataset.page==='Resumen'?'Resumen de producción':b.dataset.page;
+ if(b.dataset.page!=='Resumen')$('notice').textContent=`Sección ${b.dataset.page}: esta plantilla muestra primero los datos importados. Las funciones específicas se ajustarán al formato real de tu Excel.`;
+}));
+draw();
 </script>
 </body>
 </html>
