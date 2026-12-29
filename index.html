@@ -22,10 +22,16 @@
     .cards{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:13px;margin-bottom:18px}.metric{background:white;border:1px solid var(--line);border-radius:14px;padding:17px 18px;position:relative;overflow:hidden}.metric:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--orange))}.metric .label{font-size:10px;color:#9aa5b1;letter-spacing:1px;font-weight:800}.metric .value{font-size:27px;font-weight:800;margin:8px 0 4px;color:var(--navy)}.metric .note{font-size:11px;color:#9aa5b1}
     .grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}.panel h2{font-size:15px;margin:0 0 18px;color:#344459}.chartbox{height:290px;position:relative}
     .summary{line-height:1.8;color:#58677a;font-size:13px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:12px}th{text-align:left;color:#9aa5b1;font-size:10px;letter-spacing:.8px;background:#fafbfd}td,th{padding:12px;border-bottom:1px solid var(--line)}td{color:#526174}.empty{text-align:center;color:#9aa5b1;padding:28px}
+    .format-grid{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:13px;margin-top:18px}
+    .format-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}
+    .format-card h3{font-size:14px;margin:0 0 7px;color:var(--navy)}
+    .format-card p{font-size:12px;color:var(--muted);min-height:34px;line-height:1.5}
+    .format-card button{border:1px solid #f0d8c0;background:#fff7ef;color:#bd793e;padding:9px 12px;border-radius:9px;font-weight:700;cursor:pointer}
+    .format-card.selected{border-color:var(--orange);box-shadow:0 0 0 2px #e6a15e22}
     .notice{background:#fff8ec;border:1px solid #f4dfc5;color:#946331;border-radius:12px;padding:12px 15px;font-size:12px;margin-bottom:18px}
     .hidden{display:none!important}#file{display:none}.footer{color:#a4adb8;font-size:11px;text-align:center;padding:16px}
     @media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}.filters{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
-    @media(max-width:700px){.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px}.nav small{display:none}main{width:100%;padding:16px}.top{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:700px){.format-grid{grid-template-columns:1fr}.layout{display:block}.sidebar{width:100%;padding:10px}.brand{padding:5px 8px 12px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:10px}.nav small{display:none}main{width:100%;padding:16px}.top{align-items:flex-start;flex-direction:column}.cards{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}}
   </style>
 </head>
 <body>
@@ -40,6 +46,7 @@
       <button data-page="Piscinas">◉　Piscinas</button>
       <button data-page="Tolvas">▤　Tolvas</button>
       <button data-page="Actividades">☑　Actividades</button>
+      <button data-page="Formatos">▧　Formatos</button>
     </div>
   </aside>
   <main>
@@ -51,6 +58,7 @@
         <button class="btn" id="exportBtn">Exportar CSV</button>
       </div>
     </div>
+    <div id="dashboardContent">
     <div class="notice" id="notice">Plantilla inicial: todavía no se han cargado datos reales. Usa «Importar Excel» para seleccionar tu archivo de control. Las cifras no se inventan.</div>
     <section class="panel">
       <div class="filters">
@@ -75,6 +83,19 @@
     <section class="panel">
       <h2>Datos de piscinas</h2>
       <div class="table-wrap"><table><thead><tr><th>PISCINA</th><th>FECHA</th><th>PESO (g)</th><th>CRECIMIENTO (g/sem)</th><th>CONSUMO</th></tr></thead><tbody id="dataBody"><tr><td colspan="5" class="empty">Importa tu Excel para mostrar los datos reales de las piscinas.</td></tr></tbody></table></div>
+    </section>
+    </div>
+    <section class="panel hidden" id="formatsPanel">
+      <h2>Formatos de registro CAMELMAR</h2>
+      <p class="sub">Selecciona un formato para revisar sus columnas y descargar una plantilla Excel editable.</p>
+      <div class="format-grid" id="formatCards"></div>
+      <div class="panel" style="margin-top:18px;box-shadow:none;background:#fbfcfd">
+        <div class="top" style="margin-bottom:12px">
+          <div><div class="eyebrow">VISTA PREVIA</div><h2 id="previewTitle" style="margin:5px 0">Selecciona un formato</h2></div>
+          <button class="btn primary" id="downloadFormat" disabled>Descargar formato Excel</button>
+        </div>
+        <div class="table-wrap" id="formatPreview"><div class="empty">Elige una de las plantillas para ver sus encabezados.</div></div>
+      </div>
     </section>
     <div class="footer">Dashboard CAMELMAR · Plantilla preparada para 25 piscinas · Verifica los encabezados al importar tu Excel.</div>
   </main>
@@ -141,10 +162,65 @@ $('exportBtn').addEventListener('click',()=>{
  const csv=['Piscina,Fecha,Peso_g,Crecimiento_g_semana,Consumo',...rows.map(r=>[r.pool,r.date,r.weight??'',r.growth??'',r.feed??''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='reporte_cam elmar.csv'.replace(' ','');a.click();URL.revokeObjectURL(a.href);
 });
+const templates = {
+  muestreo: {
+    title:'Muestreo y crecimiento',
+    description:'Peso, fecha de muestreo y crecimiento semanal por piscina.',
+    headers:['Fecha de muestreo','Piscina','Días de cultivo','Peso promedio (g)','Peso anterior (g)','Crecimiento semanal (g)','Observaciones'],
+    sample:['2026-12-29','Piscina 1','','','','','']
+  },
+  alimentacion: {
+    title:'Control de alimentación',
+    description:'Registro diario de balanceado, ración y consumo por piscina.',
+    headers:['Fecha','Piscina','Tipo de balanceado','Porcentaje de alimentación (%)','Ración (kg)','Consumo real (kg)','Número de comidas','Observaciones'],
+    sample:['2026-12-29','Piscina 1','','','','','','']
+  },
+  tolvas: {
+    title:'Control de tolvas',
+    description:'Registro de gramos del camarón y cantidad de tolvas por piscina.',
+    headers:['Fecha','Piscina','Peso promedio (g)','Sistema de alimentación','Cantidad de tolvas','Tolvas por hectárea','Observaciones'],
+    sample:['2026-12-29','Piscina 1','','','','','']
+  },
+  actividades: {
+    title:'Bitácora de actividades',
+    description:'Mantenimiento, trabajos, duración, operador y novedades.',
+    headers:['Fecha','Finca','Piscina','Tipo de trabajo','Actividad realizada','Operador','Hora inicio','Hora fin','Duración (h)','Correctiva o preventiva','Novedades'],
+    sample:['2026-12-29','','Piscina 1','','','','','','','','']
+  }
+};
+let selectedTemplate = null;
+function renderFormatCards(){
+  $('formatCards').innerHTML=Object.entries(templates).map(([key,t])=>
+    `<div class="format-card" id="format-${key}"><h3>${t.title}</h3><p>${t.description}</p><button type="button" data-template="${key}">Ver formato</button></div>`
+  ).join('');
+  document.querySelectorAll('[data-template]').forEach(btn=>btn.addEventListener('click',()=>showTemplate(btn.dataset.template)));
+}
+function showTemplate(key){
+  selectedTemplate=key;const t=templates[key];
+  document.querySelectorAll('.format-card').forEach(c=>c.classList.remove('selected'));
+  $('format-'+key).classList.add('selected');
+  $('previewTitle').textContent=t.title;
+  $('formatPreview').innerHTML=`<table><thead><tr>${t.headers.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody><tr>${t.sample.map(v=>`<td>${escapeHtml(v)}</td>`).join('')}</tr><tr>${t.headers.map(()=>'<td> </td>').join('')}</tr></tbody></table>`;
+  $('downloadFormat').disabled=false;
+}
+function downloadSelectedTemplate(){
+  if(!selectedTemplate)return;
+  const t=templates[selectedTemplate];
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([t.headers,t.sample]);
+  ws['!cols']=t.headers.map(h=>({wch:Math.max(16,h.length+3)}));
+  XLSX.utils.book_append_sheet(wb,ws,t.title.slice(0,31));
+  XLSX.writeFile(wb,`Formato_${selectedTemplate}_CAMELMAR.xlsx`);
+}
+$('downloadFormat').addEventListener('click',downloadSelectedTemplate);
+renderFormatCards();
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
- $('pageTitle').textContent=b.dataset.page==='Resumen'?'Resumen de producción':b.dataset.page;
- if(b.dataset.page!=='Resumen')$('notice').textContent=`Sección ${b.dataset.page}: esta plantilla muestra primero los datos importados. Las funciones específicas se ajustarán al formato real de tu Excel.`;
+ const isFormats=b.dataset.page==='Formatos';
+ $('dashboardContent').classList.toggle('hidden',isFormats);
+ $('formatsPanel').classList.toggle('hidden',!isFormats);
+ $('pageTitle').textContent=isFormats?'Formatos de registro':(b.dataset.page==='Resumen'?'Resumen de producción':b.dataset.page);
+ if(!isFormats&&b.dataset.page!=='Resumen')$('notice').textContent=`Sección ${b.dataset.page}: los indicadores se alimentan de los datos importados.`;
 }));
 draw();
 </script>
